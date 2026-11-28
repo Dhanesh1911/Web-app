@@ -1,0 +1,123 @@
+# 1. Catalog Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalog
+  template:
+    metadata:
+      labels:
+        app: catalog
+    spec:
+      containers:
+      - name: catalog
+        image: hashicorp/http-echo
+        args:
+          - "-text=Welcome to Catalog Service"
+        ports:
+        - containerPort: 5678
+
+---
+# 2. Catalog Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-service
+spec:
+  selector:
+    app: catalog
+  ports:
+  - port: 80
+    targetPort: 5678
+
+---
+# 3. Payment Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment
+  template:
+    metadata:
+      labels:
+        app: payment
+    spec:
+      containers:
+      - name: payment
+        image: hashicorp/http-echo
+        args:
+          - "-text=Welcome to Payment Service"
+        ports:
+        - containerPort: 5678
+
+---
+# 4. Payment Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+spec:
+  selector:
+    app: payment
+  ports:
+  - port: 80
+    targetPort: 5678
+
+---
+# 5. Istio Gateway
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: shop-gateway
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - port:
+      number: 80
+      name: http
+      protocol: HTTP
+    hosts:
+    - "*"
+
+---
+# 6. Istio VirtualService
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: shop-vs
+spec:
+  hosts:
+  - "*"
+  gateways:
+  - shop-gateway
+  http:
+  - match:
+    - uri:
+        prefix: /catalog
+    rewrite:
+      uri: /
+    route:
+    - destination:
+        host: catalog-service
+        port:
+          number: 80
+
+  - match:
+    - uri:
+        prefix: /payment
+    rewrite:
+      uri: /
+    route:
+    - destination:
+        host: payment-service
+        port:
+          number: 80
