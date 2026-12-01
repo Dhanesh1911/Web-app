@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-never
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: busybox
+        image: busybox
+        command: ["sh", "-c", "echo trying; exit 1"]
+
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-success
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: busybox
+        image: busybox
+        command: ["sh", "-c", "echo task done; exit 0"]
