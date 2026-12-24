@@ -22,3 +22,7 @@ sudo systemctl enable jenkins
 sudo systemctl start jenkins
 
 sudo systemctl status jenkins
+
+sudo mount -o remount,size=2G /tmp
+
+cat /var/lib/jenkins/secrets/initialAdminPassword
