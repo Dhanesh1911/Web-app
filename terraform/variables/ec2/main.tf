@@ -21,7 +21,8 @@ data "aws_ssm_parameter" "ami" {
 # Create EC2 instance
 resource "aws_instance" "web" {
   ami           = data.aws_ssm_parameter.ami.value
-  instance_type = "t3.micro"
+  instance_type = "t3.small"
+  key_name      = "key"
 
   root_block_device {
     volume_size = 8
