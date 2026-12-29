@@ -20,7 +20,7 @@ data "aws_ssm_parameter" "ami" {
 
 # Create 2 EC2 instances
 resource "aws_instance" "web" {
-  count         = 5
+  count         = 1
   ami           = data.aws_ssm_parameter.ami.value
   instance_type = "t3.small"
   key_name      = "key"
